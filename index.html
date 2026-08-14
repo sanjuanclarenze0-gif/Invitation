@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date?</title>
+<style>
+  :root{
+    --bg-1: #2b1030;
+    --bg-2: #4a1942;
+    --paper: #fff6ef;
+    --ink: #2b1030;
+    --pink: #ff6fa5;
+    --pink-deep: #e8467f;
+    --gold: #ffcf6b;
+    --shadow: rgba(43,16,48,0.35);
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100%;
+  }
+  body{
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,111,165,0.25), transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(255,207,107,0.18), transparent 45%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    color: var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    min-height:100vh;
+    padding: 2rem 1rem;
+  }
+
+  .stars span{
+    position:fixed;
+    width:3px; height:3px;
+    background: rgba(255,255,255,0.6);
+    border-radius:50%;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:.2; }
+    50%{ opacity:.9; }
+  }
+
+  .card{
+    position:relative;
+    width:min(90vw, 480px);
+    padding: 3rem 2.5rem 3.5rem;
+    background: var(--paper);
+    border-radius: 22px;
+    box-shadow: 0 30px 60px var(--shadow), 0 2px 0 rgba(255,255,255,0.6) inset;
+    text-align:center;
+    z-index:2;
+  }
+
+  .card::before{
+    content:"";
+    position:absolute;
+    inset: 10px;
+    border: 1.5px dashed rgba(232,70,127,0.35);
+    border-radius: 16px;
+    pointer-events:none;
+  }
+
+  .eyebrow{
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    color: var(--pink-deep);
+    font-family: Georgia, serif;
+    margin-bottom: 0.8rem;
+  }
+
+  h1{
+    font-size: clamp(1.4rem, 5vw, 2.1rem);
+    line-height: 1.35;
+    margin: 0 0 2.4rem;
+    font-weight: 400;
+  }
+
+  .buttons{
+    position: relative;
+    display:flex;
+    gap: 1.2rem;
+    justify-content:center;
+    align-items:center;
+    height: 70px;
+  }
+
+  button{
+    font-family: inherit;
+    font-size: 1.05rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    padding: 0.9rem 2rem;
+    transition: transform .15s ease, box-shadow .15s ease, background .3s ease;
+  }
+
+  #yes{
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+    color: white;
+    box-shadow: 0 10px 20px rgba(232,70,127,0.35);
+  }
+  #yes:hover{
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 14px 26px rgba(232,70,127,0.45);
+  }
+
+  #no{
+    background: #f1e7e2;
+    color: var(--ink);
+    position: relative;
+  }
+
+  #no.escaping{
+    position: fixed;
+    z-index: 5;
+  }
+
+  .caption{
+    margin-top: 1.6rem;
+    font-size: 0.8rem;
+    color: #8a7a86;
+    min-height: 1.2em;
+    font-style: italic;
+  }
+
+  .view{
+    display:none;
+  }
+  .view.show{
+    display:block;
+  }
+
+  .heart{
+    font-size: 2.4rem;
+    margin-bottom: 0.6rem;
+    animation: pop .4s ease;
+  }
+  @keyframes pop{
+    0%{ transform: scale(0); }
+    70%{ transform: scale(1.2); }
+    100%{ transform: scale(1); }
+  }
+
+  .small-para{
+    font-size: 0.95rem;
+    color: #6b5560;
+    margin: 0 0 2rem;
+    line-height: 1.5;
+  }
+
+  .primary-btn{
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+    color: white;
+    box-shadow: 0 10px 20px rgba(232,70,127,0.35);
+  }
+  .primary-btn:hover{
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 14px 26px rgba(232,70,127,0.45);
+  }
+  .primary-btn:disabled{
+    opacity:0.7;
+    cursor:default;
+    transform:none;
+  }
+
+  /* ---- date & time page ---- */
+  .field-group{
+    text-align:left;
+    margin-bottom: 1.6rem;
+  }
+  .field-label{
+    display:block;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pink-deep);
+    margin-bottom: 0.5rem;
+  }
+  input[type="date"],
+  input[type="time"]{
+    width: 100%;
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    border: 1.5px solid #ecdcd6;
+    background: #fffaf6;
+    color: var(--ink);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  input[type="date"]:focus,
+  input[type="time"]:focus{
+    outline:none;
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(255,111,165,0.18);
+  }
+
+  .confirm-btn{
+    width:100%;
+    margin-top: 0.6rem;
+  }
+
+  /* ---- food page ---- */
+  .food-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+  .food-option{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 0.5rem;
+    background: #fffaf6;
+    border: 1.5px solid #ecdcd6;
+    border-radius: 16px;
+    padding: 1.1rem 0.6rem;
+    cursor:pointer;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .food-option .emoji{
+    font-size: 1.8rem;
+  }
+  .food-option .label{
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+  .food-option:hover{
+    transform: translateY(-2px);
+    border-color: var(--pink);
+    box-shadow: 0 10px 18px rgba(255,111,165,0.18);
+  }
+  .food-option.selected{
+    background: linear-gradient(135deg, rgba(255,111,165,0.15), rgba(232,70,127,0.1));
+    border-color: var(--pink-deep);
+    box-shadow: 0 10px 18px rgba(255,111,165,0.25);
+  }
+  .food-option.selected .label{
+    color: var(--pink-deep);
+    font-weight: bold;
+  }
+
+  .summary-note{
+    font-size: 0.85rem;
+    color: #8a7a86;
+    margin: 1.4rem 0 1.6rem;
+    font-style: italic;
+    min-height: 1.2em;
+  }
+
+  /* ---- page 5: hearts ---- */
+  .hearts-row{
+    font-size: 1.8rem;
+    letter-spacing: 0.3rem;
+    margin: 0 0 2.2rem;
+    animation: pop .5s ease;
+  }
+
+  /* ---- page 6: social buttons ---- */
+  .social-buttons{
+    display:flex;
+    flex-direction:column;
+    gap: 1rem;
+    margin-top: 0.6rem;
+  }
+  .social-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 0.6rem;
+    text-decoration:none;
+    font-family: inherit;
+    font-size: 1rem;
+    border-radius: 999px;
+    padding: 0.95rem 1.5rem;
+    transition: transform .15s ease, box-shadow .15s ease;
+    box-shadow: 0 10px 20px rgba(43,16,48,0.15);
+  }
+  .social-btn:hover{
+    transform: translateY(-2px) scale(1.03);
+  }
+  .social-emoji{
+    font-size: 1.1rem;
+  }
+  .social-btn.fb{
+    background: linear-gradient(135deg, #6d8fff, #3f5cd9);
+    color: white;
+  }
+  .social-btn.ig{
+    background: linear-gradient(135deg, #ffd76b, #ff6fa5 50%, #b34bd6);
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="card">
+
+  <!-- PAGE 1: the question -->
+  <div class="view show" id="page1">
+    <div class="eyebrow">isang tanong lang</div>
+    <h1 id="question">Can I go on a date with you?</h1>
+    <div class="buttons">
+      <button id="yes">Yes</button>
+      <button id="no">No</button>
+    </div>
+    <div class="caption" id="caption">&nbsp;</div>
+  </div>
+
+  <!-- PAGE 2: the reveal -->
+  <div class="view" id="page2">
+    <div class="heart">💖😭</div>
+    <h1>WAIT YOU ACTUALLY SAID YES???</h1>
+    <p class="small-para">I was so ready for you to say no 🙈</p>
+    <button id="okay" class="primary-btn">OKAY - OKAY 💗</button>
+  </div>
+
+  <!-- PAGE 3: date & time -->
+  <div class="view" id="page3">
+    <div class="eyebrow">next step</div>
+    <h1>So... when are you free?</h1>
+
+    <div class="field-group">
+      <label class="field-label" for="dateInput">Pick a date</label>
+      <input type="date" id="dateInput">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="timeInput">Pick a time</label>
+      <input type="time" id="timeInput">
+    </div>
+
+    <button id="dateContinue" class="primary-btn confirm-btn">Continue 💗</button>
+  </div>
+
+  <!-- PAGE 4: food choice -->
+  <div class="view" id="page4">
+    <div class="eyebrow">last thing</div>
+    <h1>What are we eating?</h1>
+
+    <div class="food-grid" id="foodGrid">
+      <div class="food-option" data-food="Pizza">
+        <div class="emoji">🍕</div>
+        <div class="label">Pizza</div>
+      </div>
+      <div class="food-option" data-food="Samgyeopsal">
+        <div class="emoji">🥓</div>
+        <div class="label">Samgyeopsal</div>
+      </div>
+      <div class="food-option" data-food="Burger">
+        <div class="emoji">🍔</div>
+        <div class="label">Burger</div>
+      </div>
+      <div class="food-option" data-food="Pasta">
+        <div class="emoji">🍝</div>
+        <div class="label">Pasta</div>
+      </div>
+      <div class="food-option" data-food="Ramen">
+        <div class="emoji">🍜</div>
+        <div class="label">Ramen</div>
+      </div>
+      <div class="food-option" data-food="Grilled Chicken">
+        <div class="emoji">🍗</div>
+        <div class="label">Grilled Chicken</div>
+      </div>
+    </div>
+
+    <div class="summary-note" id="finalSummary">&nbsp;</div>
+    <button id="foodConfirm" class="primary-btn confirm-btn" disabled>Confirm date 💗</button>
+    <button id="toPage5" class="primary-btn confirm-btn" style="display:none; margin-top:0.8rem;">Next 💌</button>
+  </div>
+
+  <!-- PAGE 5: pickup message -->
+  <div class="view" id="page5">
+    <h1>I'm glad you didn't say no, so get ready—I'll pick you up later at the time you mentioned.</h1>
+    <div class="hearts-row">💗💗💗💗💗</div>
+    <button id="toPage6" class="primary-btn confirm-btn">Okay 💗</button>
+  </div>
+
+  <!-- PAGE 6: social links -->
+  <div class="view" id="page6">
+    <div class="eyebrow">ONE FAVOR</div>
+    <h1>Choose where you want to chat with me—Instagram or Facebook—just pick the button there.</h1>
+    <div class="social-buttons">
+      <a class="social-btn fb" href="https://www.facebook.com/ching.ching.152269" target="_blank" rel="noopener noreferrer">
+        <span class="social-emoji">💌</span> Message me on Facebook
+      </a>
+      <a class="social-btn ig" href="https://www.instagram.com/chingthegreat18/?hl=en" target="_blank" rel="noopener noreferrer">
+        <span class="social-emoji">💗</span> Message me on Instagram
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const noBtn = document.getElementById('no');
+  const yesBtn = document.getElementById('yes');
+  const caption = document.getElementById('caption');
+
+  const page1 = document.getElementById('page1');
+  const page2 = document.getElementById('page2');
+  const page3 = document.getElementById('page3');
+  const page4 = document.getElementById('page4');
+  const page5 = document.getElementById('page5');
+  const page6 = document.getElementById('page6');
+
+  const allPages = [page1, page2, page3, page4, page5, page6];
+
+  function goTo(view){
+    allPages.forEach(v => v.classList.remove('show'));
+    view.classList.add('show');
+  }
+
+  // ---------- No button dodging (page 1) ----------
+  const dodgeLines = [
+    "ay, malapit ka na...",
+    "sige pa, hulihin mo 😏",
+    "hindi 'no, subukan mo ulit",
+    "wala kang chance jan",
+    "Yes na lang talaga eh",
+    "malapit na ako maubusan ng space",
+  ];
+  let dodgeCount = 0;
+  let escaping = false;
+
+  function farthestCorner(clientX, clientY, btnW, btnH){
+    const margin = 12;
+    const maxX = window.innerWidth - btnW - margin;
+    const maxY = window.innerHeight - btnH - margin;
+    const candidates = [
+      {x: margin, y: margin},
+      {x: maxX, y: margin},
+      {x: margin, y: maxY},
+      {x: maxX, y: maxY},
+      {x: maxX/2, y: margin},
+      {x: maxX/2, y: maxY},
+      {x: margin, y: maxY/2},
+      {x: maxX, y: maxY/2},
+    ];
+    let best = candidates[0];
+    let bestDist = -1;
+    for(const c of candidates){
+      const d = Math.hypot((c.x+btnW/2) - clientX, (c.y+btnH/2) - clientY);
+      const jittered = d + Math.random()*40;
+      if(jittered > bestDist){
+        bestDist = jittered;
+        best = c;
+      }
+    }
+    return best;
+  }
+
+  function moveNoButton(clientX, clientY){
+    if(!page1.classList.contains('show')) return;
+    const rect = noBtn.getBoundingClientRect();
+    const btnW = rect.width;
+    const btnH = rect.height;
+
+    const spot = farthestCorner(clientX, clientY, btnW, btnH);
+
+    if(!escaping){
+      escaping = true;
+      noBtn.classList.add('escaping');
+    }
+
+    noBtn.style.left = spot.x + 'px';
+    noBtn.style.top = spot.y + 'px';
+
+    dodgeCount++;
+    caption.textContent = dodgeLines[Math.min(dodgeCount-1, dodgeLines.length-1)];
+
+    const scale = Math.min(1 + dodgeCount * 0.06, 1.6);
+    yesBtn.style.transform = `scale(${scale})`;
+  }
+
+  function proximityCheck(e){
+    if(!page1.classList.contains('show')) return;
+    const rect = noBtn.getBoundingClientRect();
+    const threshold = 140;
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const dist = Math.hypot(cx - e.clientX, cy - e.clientY);
+    if(dist < threshold){
+      moveNoButton(e.clientX, e.clientY);
+    }
+  }
+
+  document.addEventListener('pointermove', proximityCheck);
+  document.addEventListener('mousemove', proximityCheck);
+  document.addEventListener('touchmove', function(e){
+    const t = e.touches[0];
+    if(t) proximityCheck(t);
+  }, {passive:true});
+  noBtn.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    const t = e.touches[0];
+    moveNoButton(t.clientX, t.clientY);
+  }, {passive:false});
+
+  noBtn.setAttribute('tabindex', '-1');
+  noBtn.addEventListener('focus', function(){
+    noBtn.blur();
+    const rect = noBtn.getBoundingClientRect();
+    moveNoButton(rect.left + rect.width/2, rect.top + rect.height/2);
+  });
+
+  noBtn.addEventListener('click', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    moveNoButton(e.clientX, e.clientY);
+  });
+  noBtn.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    moveNoButton(e.clientX, e.clientY);
+  });
+
+  // ---------- page transitions ----------
+  yesBtn.addEventListener('click', function(){
+    goTo(page2);
+  });
+
+  const okayBtn = document.getElementById('okay');
+  okayBtn.addEventListener('click', function(){
+    goTo(page3);
+  });
+
+  const dateInput = document.getElementById('dateInput');
+  const timeInput = document.getElementById('timeInput');
+  const dateContinue = document.getElementById('dateContinue');
+
+  dateContinue.addEventListener('click', function(){
+    goTo(page4);
+  });
+
+  // ---------- food selection (page 4) ----------
+  const foodOptions = document.querySelectorAll('.food-option');
+  const finalSummary = document.getElementById('finalSummary');
+  const foodConfirm = document.getElementById('foodConfirm');
+  let selectedFood = null;
+
+  foodOptions.forEach(opt => {
+    opt.addEventListener('click', function(){
+      foodOptions.forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedFood = opt.dataset.food;
+      foodConfirm.disabled = false;
+
+      const dateVal = dateInput.value;
+      const timeVal = timeInput.value;
+      let when = '';
+      if(dateVal){
+        const d = new Date(dateVal + 'T00:00:00');
+        when = d.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+      }
+      if(timeVal){
+        const [h,m] = timeVal.split(':');
+        const d2 = new Date();
+        d2.setHours(h, m);
+        when += (when ? ' at ' : '') + d2.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+      }
+      finalSummary.textContent = when
+        ? `${selectedFood} it is, see you on ${when} 💗`
+        : `${selectedFood} it is 💗`;
+    });
+  });
+
+  foodConfirm.addEventListener('click', function(){
+    foodConfirm.textContent = "It's a date! 💗";
+    foodConfirm.disabled = true;
+    foodOptions.forEach(o => o.style.pointerEvents = 'none');
+    document.getElementById('toPage5').style.display = 'inline-block';
+  });
+
+  document.getElementById('toPage5').addEventListener('click', function(){
+    goTo(page5);
+  });
+
+  document.getElementById('toPage6').addEventListener('click', function(){
+    goTo(page6);
+  });
+
+  // ---------- decorative stars ----------
+  const starsWrap = document.getElementById('stars');
+  for(let i=0;i<40;i++){
+    const s = document.createElement('span');
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.top = Math.random()*100 + 'vh';
+    s.style.animationDelay = (Math.random()*3) + 's';
+    starsWrap.appendChild(s);
+  }
+</script>
+
+</body>
+</html>
